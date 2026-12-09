@@ -1,5 +1,6 @@
 import difflib
 import os
+import re
 import sqlite3
 from contextlib import closing
 from typing import ClassVar
@@ -10,8 +11,24 @@ from frappe.search.sqlite_search import (
 	MAX_RERANK_CANDIDATES,
 	MIN_WORD_LENGTH,
 	SQLiteSearch,
-	strip_surrogates,
 )
+
+try:
+	from frappe.search.sqlite_search import strip_surrogates
+except ImportError:
+	# Frappe 16.52 and older index SQLite without this helper.
+	SURROGATE_RE = re.compile("[\ud800-\udfff]")
+
+	def strip_surrogates(value):
+		if not isinstance(value, str) or not SURROGATE_RE.search(value):
+			return value
+		return (
+			value.encode("utf-16-le", "surrogatepass")
+			.decode("utf-16-le", "surrogatepass")
+			.encode("utf-8", "ignore")
+			.decode("utf-8")
+		)
+
 from frappe.utils import create_batch, flt
 
 from commera.localization.content import SHOP_WIDE

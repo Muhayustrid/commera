@@ -49,3 +49,11 @@ except ImportError:
 
 	def set_payment_schedule(doc):
 		doc.set_payment_schedule()
+
+
+try:
+	from frappe.integrations.frappe_providers.cloud_settings import is_v2_site
+except ImportError:
+
+	def is_v2_site() -> bool:
+		return bool(frappe.conf.get("pilot_endpoint") and frappe.conf.get("pilot_auth_token"))

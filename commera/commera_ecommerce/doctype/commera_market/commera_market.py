@@ -4,11 +4,31 @@
 import re
 
 import frappe
-from erpnext.stock.doctype.price_list.price_list import validate_price_list_country
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder import DocType
 from frappe.website.utils import clear_cache as clear_website_cache
+
+try:
+	from erpnext.stock.doctype.price_list.price_list import validate_price_list_country
+except ImportError:
+	# ERPNext 16.51/16.52 ships the Price List Country table without this helper;
+	# Commera's develop branch imports it from 16.6x.
+	def validate_price_list_country(price_list, country):
+		if not price_list or not country:
+			return
+
+		countries = frappe.get_all(
+			"Price List Country",
+			filters={"parent": price_list, "parenttype": "Price List"},
+			pluck="country",
+		)
+		if countries and country not in countries:
+			frappe.throw(
+				_("Price List {0} is not applicable for country {1}").format(
+					frappe.bold(price_list), frappe.bold(country)
+				)
+			)
 
 from commera.localization.languages import StorefrontLanguages
 from commera.localization.market_setup import MarketStoreFit, market_field, validates_field

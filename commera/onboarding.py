@@ -387,7 +387,7 @@ def needs_password_setup(user: str | None = None) -> bool:
 
 	Mirrors Frappe CRM: users who sign in through SSO, LDAP or the Frappe Cloud v2 dashboard are excluded.
 	"""
-	from frappe.integrations.frappe_providers.cloud_settings import is_v2_site
+	from commera.compat import is_v2_site
 
 	user = user or frappe.session.user
 	if has_password(user) or frappe.get_system_settings("disable_user_pass_login") or is_v2_site():

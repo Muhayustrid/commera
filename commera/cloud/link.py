@@ -3,9 +3,11 @@ from urllib.parse import urlparse
 import frappe
 import jwt
 import requests
-from frappe.integrations.frappe_providers.cloud_settings import PilotClient, is_v2_site
+from frappe.integrations.frappe_providers.cloud_settings import PilotClient
 from frappe.utils import get_sites, get_url, now_datetime
 from redis.exceptions import ConnectionError as RedisConnectionError
+
+from commera.compat import is_v2_site
 
 DEFAULT_SERVER_URL = "https://cloud.commera.app"
 # Only for testing against another Commera Cloud. Set it in the site config.

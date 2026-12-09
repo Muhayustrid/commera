@@ -1,5 +1,5 @@
 import frappe
-from erpnext.accounts.party import find_party_account
+from erpnext.accounts.party import get_party_account as find_party_account
 
 from commera.compat import PartyValidator
 
